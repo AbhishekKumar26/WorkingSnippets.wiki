@@ -1,0 +1,26 @@
+
+Script to add a rendering with datasource on each child item in the language provided in the array
+ #+BEGIN_EXAMPLE
+$dB = "master:" 
+$rootItemPath = "\sitecore\content\Till-root-item"#Update this
+$renderingPath = '\sitecore\layout\Renderings\Till-Rendering'#Update this
+$renderingItem.DataSource ='{CB9B6753-2C4F-4206-996B-8D7DF8FE2C60}'#Update this
+$langList = "ar-AE";#Update this
+try{
+$renderingItem = Get-Item -Path $dB+$renderingPath | New-Rendering
+$rootItem = Get-Item -Path $dB+$rootItemPath
+
+foreach($lang in $langList)
+{                                
+   foreach ( $item in Get-ChildItem -Item $rootItem  -Recurse )
+   {
+       Add-Rendering -Item $item -PlaceHolder "jss-main" -Instance  $renderingItem   -FinalLayout -Language $lang
+       Write-Host $item.Name
+   }
+}
+}
+catch
+{
+     Write-Host $Error[0].Exception.GetType().FullName 
+}
+#+END_EXAMPLE
