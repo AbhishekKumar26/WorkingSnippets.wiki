@@ -1,0 +1,36 @@
+
+
+$jsonRenderingTemplateId = "{04646A89-996F-4EE7-878A-FFDBF1F0EF0D}" #Template Id of the json rendering
+$pathToRenderings = "Path"
+
+$defaultLayout = Get-LayoutDevice "Default"
+$rootItem = Get-Item -Path "master:"+$pathToRenderings
+
+$table = New-Object System.Data.DataTable
+$col1 = New-Object System.Data.DataColumn Rendering
+$col2 = New-Object System.Data.DataColumn DatasourceTemplate
+$col3 = New-Object System.Data.DataColumn Editable
+$table.Columns.Add($col1)
+$table.Columns.Add($col2)
+$table.Columns.Add($col3)
+
+function WriteToTable($renderingInstance)
+{
+$renderingInstance = Get-Item -Path "master:" -ID $renderingInstance.Id
+
+  $row = $table.NewRow()
+  $row.Rendering = $renderingInstance.Name
+ $row.DatasourceTemplate = $renderingInstance.PSFields."Datasource Template".Value
+ $row.Editable = $renderingInstance.PSFields."Editable".Value
+ $table.Rows.Add($row)
+}
+
+foreach ( $item in Get-ChildItem -Item $rootItem -Recurse )
+{
+ if($item.Template.Id -eq  $jsonRenderingTemplateId)
+    {
+     WriteToTable($item)
+    }
+}
+
+write-output $table
