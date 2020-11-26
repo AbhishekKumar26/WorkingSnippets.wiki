@@ -1,0 +1,63 @@
+
+ $startItemId = "{EEE4C35C-A3CB-48C3-AEAC-CD0B577B7E08}" #To Update
+
+ $HeaderRenderingId = "{ABC1CD47-0F94-4FE3-BF55-537BD2B58C78}"
+ $FooterRenderingId = "{6B3042A2-94AA-48FE-BF07-41644C515BC0}"
+ $HeaderPlaceholderName = "jss-header"
+ $FooterPlaceholderName = "jss-footer"
+ $langList = "en","zh-CN";
+ $useFinalLayout = $False
+
+
+ $defaultLayout = Get-LayoutDevice -Default
+
+ foreach($lang in $langList )
+ {
+
+ function UpdatePlaceholderForHeaderFooter($appliendRendering, $itemToUpdate)
+ {
+ if($appliendRendering.ItemID -like $HeaderRenderingId)
+ {
+     $appliendRendering.Placeholder = $appliendRendering.Placeholder -replace $appliendRendering.Placeholder,$HeaderPlaceholderName
+     Set-Rendering -Item $itemToUpdate -Instance $appliendRendering -FinalLayout:$useFinalLayout -Lang $lang
+ }
+ if($appliendRendering.ItemID -like $FooterRenderingId)
+ {
+       $appliendRendering.Placeholder = $appliendRendering.Placeholder -replace $appliendRendering.Placeholder,$FooterPlaceholderName
+      Set-Rendering -Item $itemToUpdate -Instance $appliendRendering -FinalLayout:$useFinalLayout -Lang $lang
+  }
+ }
+
+ function CheckRenderingAndCallUpdate($appliendRendering, $itemToUpdate)
+ {
+ try
+ {
+     if($appliendRendering.Placeholder -ne $null -And  (($appliendRendering.Placeholder.ToString() -eq "jss-main") -or ($appliendRendering.Placeholder.ToString() -eq "/jss-main")))
+      {
+        UpdatePlaceholderForHeaderFooter($appliendRendering, $itemToUpdate)
+      }
+ }
+ catch
+ {
+   Write-Host $_
+ }
+ }
+
+ $rootItem = Get-Item -Path "master:" -ID $startItemId
+ $appliendRenderings = Get-Rendering -Item $rootItem -Device $defaultLayout -FinalLayout -Lang $lang
+ foreach($appliendRendering in $appliendRenderings)
+ {
+ CheckRenderingAndCallUpdate($appliendRendering, $rootItem)
+ }
+
+ foreach ( $item in Get-ChildItem -Item $rootItem  -Recurse )
+ {
+     $item.Paths.FullPath
+ $appliedRenderings = Get-Rendering -Item $item -Device $defaultLayout -FinalLayout -Lang $lang
+ foreach($appliendRendering in $appliedRenderings)
+ {
+     $appliendRendering.ItemID
+ CheckRenderingAndCallUpdate($appliendRendering, $item)
+ }
+ }
+ }
